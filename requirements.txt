@@ -1,0 +1,190 @@
+alphashape @ file:///home/conda/feedstock_root/build_artifacts/alphashape_1736118672646/work
+anyio==4.16.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+arrow==1.4.0
+asttokens==3.0.0
+async-lru==2.4.0
+attrs @ file:///C:/b/abs_89hmquz5ga/croot/attrs_1734533130810/work
+babel==2.19.0
+beautifulsoup4==4.15.0
+bleach==6.4.0
+blinker==1.9.0
+boto3 @ file:///home/conda/feedstock_root/build_artifacts/boto3_1665230905305/work
+botocore @ file:///home/conda/feedstock_root/build_artifacts/botocore_1666397492967/work
+Bottleneck @ file:///C:/b/abs_816hr2khp1/croot/bottleneck_1731058648110/work
+branca @ file:///C:/b/abs_5fic0q0ykh/croot/branca_1675157632359/work
+Brotli @ file:///C:/b/abs_c415aux9ra/croot/brotli-split_1736182803933/work
+certifi @ file:///C:/b/abs_8a944p1_gn/croot/certifi_1738623753421/work/certifi
+cffi @ file:///C:/b/abs_29_b57if3f/croot/cffi_1736184144340/work
+charset-normalizer @ file:///croot/charset-normalizer_1721748349566/work
+click @ file:///C:/b/abs_f9ihnt72pu/croot/click_1698129847492/work
+click-log @ file:///home/conda/feedstock_root/build_artifacts/click-log_1734898575830/work
+click-plugins @ file:///Users/ktietz/demo/mc3/conda-bld/click-plugins_1630665883852/work
+cligj==0.7.2
+colorama @ file:///C:/b/abs_a9ozq0l032/croot/colorama_1672387194846/work
+comm==0.2.2
+ConfigArgParse==1.7
+contourpy @ file:///C:/b/abs_f2u2o_8s9g/croot/contourpy_1732540071787/work
+cryptography @ file:///C:/b/abs_ae5lrkywtg/croot/cryptography_1740577842775/work
+cycler @ file:///tmp/build/80754af9/cycler_1637851556182/work
+dash==3.0.0
+debugpy==1.8.22
+decorator==5.2.1
+defusedxml==0.7.1
+easydict==1.10
+exceptiongroup==1.2.2
+execnet==2.1.1
+executing==2.2.0
+fastjsonschema==2.21.1
+filelock @ file:///C:/b/abs_f2gie28u58/croot/filelock_1700591233643/work
+Fiona==1.8.21
+Flask==3.0.3
+folium @ file:///C:/b/abs_da1gvm65eq/croot/folium_1675353720461/work
+fonttools @ file:///C:/b/abs_4crkswws2h/croot/fonttools_1737040078745/work
+fqdn==1.6.0
+GDAL==3.5.0
+geopandas @ file:///C:/b/abs_ebo_znoutm/croot/geopandas-split_1704929042528/work
+gmpy2 @ file:///C:/b/abs_d8ki0o0h97/croot/gmpy2_1738085498525/work
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna @ file:///C:/b/abs_aad84bnnw5/croot/idna_1714398896795/work
+imageio==2.37.0
+importlib_metadata==8.6.1
+iniconfig==2.1.0
+ipykernel==7.3.0
+ipython==8.34.0
+ipywidgets==8.1.5
+isoduration==20.11.0
+itsdangerous==2.2.0
+jedi==0.19.2
+Jinja2 @ file:///C:/b/abs_920kup4e6u/croot/jinja2_1741711580669/work
+jmespath @ file:///C:/b/abs_59jpuaows7/croot/jmespath_1700144635019/work
+joblib @ file:///C:/b/abs_f4b98l6lgk/croot/joblib_1718217224240/work
+json5==0.17.3
+jsonpointer==3.12
+jsonschema==4.23.0
+jsonschema-specifications==2024.10.1
+jupyter==1.1.1
+jupyter-console==6.6.3
+jupyter-events==0.12.1
+jupyter-lsp==2.3.1
+jupyter_builder==1.3.0
+jupyter_client==8.10.0
+jupyter_core==5.7.2
+jupyter_server==2.21.1
+jupyter_server_terminals==0.5.4
+jupyterlab==4.6.6
+jupyterlab_pygments==0.3.0
+jupyterlab_server==2.28.1
+jupyterlab_widgets==3.0.13
+kiwisolver @ file:///C:/b/abs_faf90xet7a/croot/kiwisolver_1737040915779/work
+lazy_loader==0.4
+libigl==2.5.0
+manifold3d==2.4.5
+mapclassify @ file:///C:/b/abs_0csw0bgpps/croot/mapclassify_1675157746442/work
+MarkupSafe @ file:///C:/b/abs_a0ma7ge0jc/croot/markupsafe_1738584052792/work
+matplotlib==3.10.0
+matplotlib-inline==0.1.7
+mistune==3.4.0
+mpmath @ file:///C:/b/abs_7833jrbiox/croot/mpmath_1690848321154/work
+multimethod==1.9.1
+munch @ file:///Users/ktietz/demo/mc3/conda-bld/munch_1630566382504/work
+narwhals==1.31.0
+nbclient==0.11.0
+nbconvert==7.17.2
+nbformat==5.10.4
+nest-asyncio==1.6.0
+nest-asyncio2==1.7.4
+networkx==3.4.2
+notebook==7.6.5
+notebook_shim==0.2.4
+numexpr @ file:///D:/bld/numexpr_1637086614442/work
+numpy @ file:///D:/bld/numpy_1707225570061/work/dist/numpy-1.26.4-cp310-cp310-win_amd64.whl#sha256=6761da75b1528684e6bf4dabdbdded9d1eb4d0e9b299482c7ce152cfb3155106
+open3d==0.18.0
+overrides==7.7.0
+packaging @ file:///C:/b/abs_3by6s2fa66/croot/packaging_1734472138782/work
+pandas @ file:///C:/miniconda3/conda-bld/pandas_1692299636855/work
+pandocfilters==1.5.1
+parso==0.8.4
+pillow==11.1.0
+platformdirs==4.3.7
+plotly==6.0.1
+pluggy==1.5.0
+pooch==1.8.2
+probreg==0.3.8
+prometheus_client==0.26.0
+prompt_toolkit==3.0.50
+psutil==7.0.0
+pure_eval==0.2.3
+pybind11==2.13.6
+pycparser @ file:///tmp/build/80754af9/pycparser_1636541352034/work
+Pygments==2.19.1
+pymeshfix==0.17.0
+pymeshlab==2022.2.post2
+pyOpenSSL @ file:///C:/b/abs_6cmmt1gx_z/croot/pyopenssl_1741343840223/work
+pyparsing @ file:///C:/b/abs_40z8gyj9wi/croot/pyparsing_1731445739241/work
+pyproj @ file:///D:/bld/pyproj_1650804164778/work
+PySocks @ file:///C:/ci_310/pysocks_1642089375450/work
+pytest==8.0.1
+pytest-html==4.1.1
+pytest-metadata==3.1.1
+pytest-xdist==3.5.0
+python-dateutil @ file:///C:/b/abs_3au_koqnbs/croot/python-dateutil_1716495777160/work
+python-json-logger==4.2.0
+pytz @ file:///C:/b/abs_6ap4tsz1ox/croot/pytz_1713974360290/work
+pyvista==0.44.2
+pywin32==310
+pywinpty==3.1.2
+PyYAML==6.0.1
+pyzmq==27.3.0
+referencing==0.36.2
+requests @ file:///C:/b/abs_c3508vg8ez/croot/requests_1731000584867/work
+retrying==1.3.4
+rfc3339-validator==0.1.4
+rfc3986-validator==0.1.1
+rpds-py==0.23.1
+Rtree @ file:///D:/bld/rtree_1695410517798/work
+s3transfer @ file:///C:/ci/s3transfer_1654512517231/work
+scikit-image==0.25.2
+scikit-learn @ file:///D:/bld/scikit-learn_1736496769467/work/dist/scikit_learn-1.6.1-cp310-cp310-win_amd64.whl#sha256=977a79db5e4eb246dda28a410e43e9cbb4f72e4de53e01672b1404501cace29a
+scipy @ file:///C:/bld/scipy-split_1739790833536/work/dist/scipy-1.15.2-cp310-cp310-win_amd64.whl#sha256=4748853a0c723cda1fa2bdead847ba7c2443bde9cec3436e3e7243cfa54b55ff
+scooby==0.10.0
+Send2Trash==2.2.0
+Shapely==1.8.1
+six @ file:///tmp/build/80754af9/six_1644875935023/work
+soupsieve==2.10
+Splipy==1.7.4
+stack-data==0.6.3
+stringcase==1.2.0
+sympy @ file:///C:/b/abs_b4u17p23yg/croot/sympy_1738108511395/work
+terminado==0.18.1
+threadpoolctl @ file:///C:/b/abs_def0dwqlft/croot/threadpoolctl_1719407816649/work
+tifffile==2025.5.10
+tinycss2==1.5.1
+tomli==2.2.1
+torch==2.1.2
+tornado==6.5.10
+tqdm==4.67.1
+traitlets==5.14.3
+transforms3d==0.4.2
+triangle==20230923
+trimesh @ file:///home/conda/feedstock_root/build_artifacts/trimesh_1742419043009/work
+TTFQuery==2.0.0b1
+typing_extensions==4.16.0
+tzdata @ file:///croot/python-tzdata_1690578112552/work
+unicodedata2 @ file:///C:/b/abs_dfnftvxi4k/croot/unicodedata2_1736543771112/work
+uri-template==1.3.0
+urllib3 @ file:///C:/b/abs_eeswtzv5iq/croot/urllib3_1718978558630/work
+vtk==9.3.1
+wcwidth==0.2.13
+webcolors==25.10.0
+webencodings==0.6.1
+websocket-client==1.9.2
+Werkzeug==3.0.6
+widgetsnbextension==4.0.13
+win-inet-pton @ file:///C:/ci_310/win_inet_pton_1642658466512/work
+xatlas==0.0.8
+xyzservices @ file:///C:/b/abs_8bh3h2qh76/croot/xyzservices_1675159066824/work
+zipp==3.21.0
