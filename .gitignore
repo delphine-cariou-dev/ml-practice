@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+training-data/labelled_data/
+training-data/no_labelled_data/
+sampling/sampled_data/
+preprocessing/demo/
+training-data/test-set/
+training-data/validation-set/
+training/checkpoints/
+*.pth
+.idea/
