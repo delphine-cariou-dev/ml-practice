@@ -16,8 +16,13 @@ Sinon :
   - .ply avec uniquement le maillage (sommets + triangles)
   -> écrit dans no_labelled_data/
 
+Version 2 : par défaut, aucun objet sous le pavé (face -Z) ; finesse du
+maillage réglable (--sphere-subdiv, --cyl-segments).
+
 Usage :
-    python generate_data.py                 # 10 échantillons labellisés
+    python generate_data.py                 # 10 échantillons labellisés -> labelled_data/
+    python generate_data.py v2/labelled_data -n 3000 --seed 0 --sphere-subdiv 3 --cyl-segments 32
+    python generate_data.py v2/no_labelled_data --no-label -n 100 --seed 1
     python generate_data.py --no-label      # 10 maillages sans labels
     python generate_data.py -n 100 --seed 42
 """
@@ -142,7 +147,7 @@ def face_frame(axis, sign):
     return np.stack([t1, t2, n], axis=1), (axis + 1) % 3, (axis + 2) % 3
 
 
-def build_object(kind, rng, half, axis, sign):
+def build_object(kind, rng, half, axis, sign, sphere_subdiv=2, cyl_segments=16):
     """Construit un objet dans le repère local (z = normale), puis le place
     sur la face (axis, sign) du pavé. Renvoie (vertices, faces, infos)."""
     R, a1, a2 = face_frame(axis, sign)
@@ -157,7 +162,7 @@ def build_object(kind, rng, half, axis, sign):
         r = s / 2 * rng.uniform(0.9, 1.4)
         r = min(r, 0.9 * thickness)
         depth = rng.uniform(0.3, 0.8) * r      # partie enfoncée sous la face
-        v, f = make_icosphere(r)
+        v, f = make_icosphere(r, sphere_subdiv)
         v = v + [0, 0, r - depth]
         foot = r
         info.update(radius=r)
@@ -165,7 +170,7 @@ def build_object(kind, rng, half, axis, sign):
         r = s / 2
         height = rng.uniform(1.0, 2.5) * s
         depth = min(rng.uniform(0.2, 0.4) * height, 0.8 * thickness)
-        v, f = make_cylinder(r, height)
+        v, f = make_cylinder(r, height, cyl_segments)
         v = v - [0, 0, depth]
         foot = r
         info.update(radius=r, height=height)
@@ -289,17 +294,20 @@ def write_ply(path, v, f, labels=None):
 # ---------------------------------------------------------------------------
 # Génération d'un échantillon
 # ---------------------------------------------------------------------------
-def generate_sample(rng):
+def generate_sample(rng, allow_bottom=False, sphere_subdiv=2, cyl_segments=16):
+    """allow_bottom=False : les objets ne vont que sur le dessus (+Z) et les
+    4 côtés, jamais dessous (-Z), comme une pièce posée sur une table."""
     L, W, H = random_box(rng)
     half = np.array([L, W, H]) / 2
     parts, labels, objects = [make_box(L, W, H)], [NAME_TO_ID["box"]], []
 
     kinds = ["cylinder", "sphere", "cube", "pyramid"]
     rng.shuffle(kinds)
-    faces = rng.choice(len(BOX_FACES), size=4, replace=False)  # 4 faces distinctes
+    allowed = BOX_FACES if allow_bottom else [fc for fc in BOX_FACES if fc != (2, -1)]
+    faces = rng.choice(len(allowed), size=4, replace=False)  # 4 faces distinctes
     for kind, fi in zip(kinds, faces):
-        axis, sign = BOX_FACES[fi]
-        v, f, info = build_object(kind, rng, half, axis, sign)
+        axis, sign = allowed[fi]
+        v, f, info = build_object(kind, rng, half, axis, sign, sphere_subdiv, cyl_segments)
         parts.append((v, f))
         labels.append(NAME_TO_ID[kind])
         info["label"] = NAME_TO_ID[kind]
@@ -307,25 +315,37 @@ def generate_sample(rng):
 
     v, f, union_ok = boolean_union(parts)
     meta = {"box": {"label": 0, "length_x": L, "width_y": W, "height_z": H},
-            "objects": objects, "union": union_ok, "units": "mm"}
+            "objects": objects, "union": union_ok, "units": "mm",
+            "params": {"allow_bottom": allow_bottom, "sphere_subdiv": sphere_subdiv,
+                       "cyl_segments": cyl_segments}}
     return v, f, parts, labels, meta
 
 
 def main():
     p = argparse.ArgumentParser(description="Génère des pavés + primitives en .ply")
+    p.add_argument("output_dir", nargs="?", type=Path, default=None,
+                   help="répertoire de sortie (créé s'il n'existe pas). Défaut : "
+                        "labelled_data/ ou no_labelled_data/ à côté de ce script")
     p.add_argument("-n", "--n-samples", type=int, default=N_SAMPLES)
     p.add_argument("--label", action=argparse.BooleanOptionalAction, default=LABEL,
                    help="--label (défaut) : maillage + labels ; --no-label : maillage seul")
     p.add_argument("--seed", type=int, default=None, help="graine aléatoire (reproductible)")
-    p.add_argument("--out", type=Path, default=Path(__file__).resolve().parent)
+    p.add_argument("--allow-bottom", action="store_true",
+                   help="autorise les objets sous le pavé (comportement de la version 1)")
+    p.add_argument("--sphere-subdiv", type=int, default=2,
+                   help="finesse de la sphère : 2 = 320 triangles, 3 = 1280, 4 = 5120")
+    p.add_argument("--cyl-segments", type=int, default=16,
+                   help="nombre de côtés du cylindre (16 = v1, 32 = plus rond)")
     args = p.parse_args()
 
     rng = np.random.default_rng(args.seed)
-    out_dir = args.out / ("labelled_data" if args.label else "no_labelled_data")
+    out_dir = args.output_dir or (Path(__file__).resolve().parent
+                                  / ("labelled_data" if args.label else "no_labelled_data"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for i in range(args.n_samples):
-        v, f, parts, part_labels, meta = generate_sample(rng)
+        v, f, parts, part_labels, meta = generate_sample(rng, args.allow_bottom,
+                                                         args.sphere_subdiv, args.cyl_segments)
         name = f"sample_{i:04d}"
         if args.label:
             face_labels = label_faces(v, f, parts, part_labels)

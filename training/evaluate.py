@@ -1,9 +1,11 @@
 """
 Évaluation d'un checkpoint sur le TEST set (ou val), sans réentraîner.
 
-    python evaluate.py                                  # checkpoints/best.pth sur le test
-    python evaluate.py --ckpt checkpoints_noweights/best.pth
-    python evaluate.py --split val
+    python evaluate.py --ckpt checkpoints_sampled_4096/best.pth            # test
+    python evaluate.py --ckpt checkpoints_sampled_4096/best.pth --split val
+    python evaluate.py sampled_4096 --ckpt ...    # forcer un autre dossier de données
+
+Par défaut, les données sont celles enregistrées dans le checkpoint à l'entraînement.
 
 Rappel : le test set ne sert qu'à mesurer la performance FINALE.
 On ne s'en sert jamais pour choisir des hyperparamètres.
@@ -16,7 +18,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
-from dataset import CLASS_NAMES, DEFAULT_DATA, make_dataloaders
+from dataset import CLASS_NAMES, make_dataloaders, resolve_data_dir
 from model import PointNetSeg
 from train import run_epoch
 
@@ -27,7 +29,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", type=Path, default=HERE / "checkpoints" / "best.pth")
     ap.add_argument("--split", choices=["train", "val", "test"], default="test")
-    ap.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    ap.add_argument("data", nargs="?", type=Path, default=None,
+                    help="dossier des nuages de points (défaut : celui du checkpoint)")
+    ap.add_argument("--data", dest="data_opt", type=Path, default=None, help=argparse.SUPPRESS)
     ap.add_argument("--batch-size", type=int, default=16)
     args = ap.parse_args()
 
@@ -39,16 +43,21 @@ def main():
     model = PointNetSeg(cfg["num_classes"], cfg["in_channels"], use_tnet=cfg["use_tnet"])
     model.load_state_dict(ckpt["model_state_dict"])
     model.to(device).eval()
+    data_dir = resolve_data_dir(args.data or args.data_opt or cfg.get("data"))
+    print(f"Données : {data_dir.resolve()}")
     print(f"Checkpoint : {args.ckpt} (époque {ckpt['epoch']}, "
           f"mIoU val {ckpt['best_miou']:.3f}) | device : {device}")
 
     # 2) Données (même split, même prétraitement, SANS augmentation)
-    loaders, _, _ = make_dataloaders(args.data, args.batch_size, cfg["use_normals"])
+    features = cfg.get("features", [])
+    loaders, _, _ = make_dataloaders(data_dir, args.batch_size, cfg["use_normals"], features=features)
     loader = loaders[args.split]
     if args.split == "train":                       # pas d'augmentation pour évaluer
         loader = torch.utils.data.DataLoader(
-            type(loaders["val"].dataset)(args.data, [p.name for p in loader.dataset.paths],
-                                         train=False, use_normals=cfg["use_normals"]),
+            type(loaders["val"].dataset)(data_dir,
+                                         [str(p.relative_to(data_dir)) for p in loader.dataset.paths],
+                                         train=False, use_normals=cfg["use_normals"],
+                                         features=features),
             batch_size=args.batch_size)
 
     # 3) Évaluation (run_epoch sans optimizer = mode éval + no_grad)

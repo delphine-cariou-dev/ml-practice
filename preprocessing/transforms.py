@@ -52,6 +52,8 @@ class NormalizeUnitSphere:
         pts = pts - center
         scale = np.linalg.norm(pts, axis=1).max()
         s["points"] = pts / scale
+        if "height" in s:                        # une longueur : même mise à l'échelle
+            s["height"] = (s["height"] / scale).astype(np.float32)
         s["center"], s["scale"] = center, np.float32(scale)
         return s
 
@@ -93,7 +95,11 @@ class RandomScale:
         self.rng, self.low, self.high = rng, low, high
 
     def __call__(self, s):
-        s["points"] = s["points"] * self.rng.uniform(self.low, self.high)
+        factor = self.rng.uniform(self.low, self.high)
+        s["points"] = s["points"] * factor
+        if "height" in s:                        # la hauteur grandit avec l'objet
+            s["height"] = (s["height"] * factor).astype(np.float32)
+        # normal_var est sans unité : inchangée
         return s
 
 
@@ -120,7 +126,7 @@ class ShufflePoints:
 
     def __call__(self, s):
         perm = self.rng.permutation(len(s["points"]))
-        for key in ("points", "normals", "labels"):
+        for key in ("points", "normals", "labels", "height", "normal_var"):
             if key in s:
                 s[key] = s[key][perm]
         return s
