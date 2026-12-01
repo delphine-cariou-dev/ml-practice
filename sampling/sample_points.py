@@ -21,12 +21,15 @@ Usage :
     python sample_points.py -n 4096 --no-normals
     python sample_points.py --input ../training-data/no_labelled_data --output sampled_unlabelled
     python sample_points.py --export-ply            # + .ply de points colorés pour visualiser
+    python sample_points.py --input ../training-data/test-set --output sampled_4096_feat/test -n 4096 --features height,normal_var
 """
 
 import argparse
 from pathlib import Path
 
 import numpy as np
+
+from point_features import FEATURES, compute_features
 
 CLASS_NAMES = ["box", "cylinder", "sphere", "cube", "pyramid"]
 CLASS_COLORS = np.array([(0, 200, 0), (255, 220, 0), (255, 105, 180),
@@ -167,8 +170,12 @@ def main():
                    help="ajoute les normales (nx, ny, nz) aux features")
     p.add_argument("--export-ply", action="store_true",
                    help="écrit aussi un .ply de points colorés pour visualiser")
+    p.add_argument("--features", default="",
+                   help=f"features locales en plus, séparées par des virgules : {','.join(FEATURES)}")
+    p.add_argument("--k", type=int, default=16, help="voisins pour normal_var")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
+    features = [f for f in args.features.split(",") if f]
 
     files = sorted(args.input.glob("*.ply"))
     if not files:
@@ -184,6 +191,8 @@ def main():
         arrays = {"points": pts}
         if args.normals:
             arrays["normals"] = nrm
+        if features:                              # calculées sur le nuage seul (pas les labels)
+            arrays.update(compute_features(pts, nrm, features, args.k))
         if lbl is not None:
             arrays["labels"] = lbl
             face_stats.append(face_labels)

@@ -231,3 +231,11 @@ training-data/validation-set/
 training/checkpoints/
 *.pth
 .idea/
+sampling/sampled_4096/
+vision2d/renders/
+*.png
+checkpoints*/
+vision2d/stats2d.json
+sampling/sampled*/
+*.npz
+vision2d/renders*/

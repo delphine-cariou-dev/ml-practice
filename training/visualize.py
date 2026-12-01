@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from dataset import CLASS_NAMES, DEFAULT_DATA, make_split
+from dataset import CLASS_NAMES, make_split, resolve_data_dir
 from model import PointNetSeg
 
 HERE = Path(__file__).resolve().parent
@@ -47,9 +47,10 @@ GREY, RED = np.array([190, 190, 190], np.uint8), np.array([230, 0, 0], np.uint8)
 # Prédiction
 # ---------------------------------------------------------------------------
 @torch.no_grad()
-def predict_points(model, sample, use_normals, device):
+def predict_points(model, sample, use_normals, device, features=()):
     s = get_transforms(train=False)(dict(sample))            # même prétraitement qu'en val
     feats = [s["points"]] + ([s["normals"]] if use_normals else [])
+    feats += [s[name][:, None] for name in features]         # mêmes canaux qu'à l'entraînement
     x = torch.from_numpy(np.concatenate(feats, 1).astype(np.float32)).T[None].to(device)
     return model(x).argmax(dim=1)[0].cpu().numpy()          # [N]
 
@@ -225,8 +226,12 @@ def plot_curves(history, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", type=Path, default=HERE / "checkpoints" / "best.pth")
-    ap.add_argument("--data", type=Path, default=DEFAULT_DATA)
-    ap.add_argument("--meshes", type=Path, default=MESH_DIR)
+    ap.add_argument("data", nargs="?", type=Path, default=None,
+                    help="dossier des nuages de points (défaut : celui du checkpoint)")
+    ap.add_argument("--data", dest="data_opt", type=Path, default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--meshes", type=Path, default=None,
+                    help="maillages du TEST (défaut : training-data/test-set si les données sont "
+                         "en 3 ensembles séparés, sinon training-data/labelled_data)")
     ap.add_argument("--mode", choices=["mesh", "cloud"], default="mesh")
     ap.add_argument("-k", type=int, default=5, help="voisins pour le vote kNN")
     ap.add_argument("-n", type=int, default=5)
@@ -240,6 +245,11 @@ def main():
     model.load_state_dict(ckpt["model_state_dict"])
     model.to(device).eval()
 
+    data_dir = resolve_data_dir(args.data or args.data_opt or cfg.get("data"))
+    separate = all((data_dir / s).is_dir() for s in ("train", "val", "test"))
+    meshes = args.meshes or (ROOT / "training-data" / ("test-set" if separate else "labelled_data"))
+    print(f"Données : {data_dir.resolve()}\nMaillages : {Path(meshes).resolve()}")
+
     out = args.ckpt.parent / "visu"
     out.mkdir(exist_ok=True)
     try:
@@ -250,14 +260,22 @@ def main():
         print("(matplotlib absent : pas de .png — `pip install matplotlib` pour les avoir)")
 
     # Prédiction sur tout le test
-    files = make_split(args.data)["test"]
+    files = make_split(data_dir)["test"]
     results = []
-    for f in files:
-        sample = dict(np.load(args.data / f))
-        pred_pts = predict_points(model, sample, cfg["use_normals"], device)
+    for i, f in enumerate(files):
+        sample = dict(np.load(data_dir / f))
+        pred_pts = predict_points(model, sample, cfg["use_normals"], device, cfg.get("features", []))
         r = {"name": Path(f).stem, "sample": sample, "pred_pts": pred_pts}
         if args.mode == "mesh":
-            v, fc, truth = read_ply(args.meshes / f"{r['name']}.ply")
+            v, fc, truth = read_ply(Path(meshes) / f"{r['name']}.ply")
+            if i == 0:
+                # Garde-fou : les points doivent être SUR ce maillage. Sinon on compare
+                # un nuage à un autre objet portant le même nom (ex. sample_0000 du train).
+                on_mesh = (assign_points_to_faces(v, fc, sample["points"]) >= 0).mean()
+                if on_mesh < 0.9:
+                    raise SystemExit(f"Les maillages de {meshes} ne correspondent pas aux nuages de "
+                                     f"{data_dir} ({100 * on_mesh:.0f} % des points sur le maillage). "
+                                     "Vérifier --meshes.")
             pred = points_to_faces(v, fc, sample["points"], pred_pts, args.k,
                                        point_normals=sample.get("normals"))
             area = triangle_areas(v, fc)

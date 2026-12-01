@@ -11,11 +11,12 @@ Pour chaque époque (epoch) :
   5. early stopping si plus d'amélioration pendant `patience` époques
 À la fin : évaluation UNIQUE sur le test set avec best.pth.
 
-Usage :
-    python train.py                       # 60 époques max, GPU si dispo
-    python train.py --epochs 5            # essai rapide
-    python train.py --resume              # reprend depuis checkpoints/last.pth
-    python train.py --no-class-weights    # pour comparer l'effet des poids
+Usage (le dossier de données en premier argument, comme dataset.py) :
+    python train.py sampled_4096                      # -> checkpoints_sampled_4096/
+    python train.py sampled_4096 --epochs 5           # essai rapide
+    python train.py sampled_4096 --resume             # reprend depuis last.pth
+    python train.py sampled_4096 --no-class-weights --out checkpoints_sans_poids
+    python train.py sampled_4096_feat --features height,normal_var
 """
 
 import argparse
@@ -27,7 +28,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from dataset import CLASS_NAMES, DEFAULT_DATA, NUM_CLASSES, make_dataloaders
+from dataset import CLASS_NAMES, NUM_CLASSES, describe_layout, make_dataloaders, resolve_data_dir
 from model import PointNetSeg, count_parameters
 
 HERE = Path(__file__).resolve().parent
@@ -97,7 +98,9 @@ def save_checkpoint(path, model, optimizer, scheduler, epoch, best_miou, config)
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    ap.add_argument("data", nargs="?", type=Path, default=None,
+                    help="dossier des nuages de points : nom dans sampling/ ou chemin complet")
+    ap.add_argument("--data", dest="data_opt", type=Path, default=None, help=argparse.SUPPRESS)
     ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-3)
@@ -106,11 +109,17 @@ def main():
     ap.add_argument("--normals", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--class-weights", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--tnet", action="store_true")
+    ap.add_argument("--features", default="",
+                    help="features en plus des xyz/normales, ex. height,normal_var "
+                         "(à calculer d'abord avec sample_points.py --features)")
     ap.add_argument("--num-workers", type=int, default=0)
-    ap.add_argument("--out", type=Path, default=HERE / "checkpoints")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="dossier des checkpoints (défaut : checkpoints_<nom du dossier de données>)")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
+    args.data = resolve_data_dir(args.data or args.data_opt)
+    args.out = args.out or HERE / f"checkpoints_{args.data.name}"   # ne pas écraser la v1
 
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
@@ -118,14 +127,17 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
 
     # --- Données -----------------------------------------------------------
+    features = [f for f in args.features.split(",") if f]
     loaders, freqs, weights = make_dataloaders(args.data, args.batch_size,
-                                               args.normals, args.num_workers, args.seed)
-    in_channels = 6 if args.normals else 3
+                                               args.normals, args.num_workers, args.seed,
+                                               features=features)
+    in_channels = (6 if args.normals else 3) + len(features)
 
     # --- Modèle, loss, optimiseur, scheduler -------------------------------
     config = {"num_classes": NUM_CLASSES, "in_channels": in_channels,
+              "data": str(args.data.resolve()),       # evaluate/visualize le relisent
               "use_tnet": args.tnet, "class_names": CLASS_NAMES,
-              "use_normals": args.normals,
+              "use_normals": args.normals, "features": features,
               "n_points": int(next(iter(loaders["val"]))[0].shape[2]),
               "normalization": "unit_sphere (centroid + max radius)"}
     model = PointNetSeg(NUM_CLASSES, in_channels, use_tnet=args.tnet).to(device)
@@ -145,6 +157,10 @@ def main():
         start_epoch, best_miou = ckpt["epoch"] + 1, ckpt["best_miou"]
         print(f"Reprise à l'époque {start_epoch} (meilleur mIoU {best_miou:.3f})")
 
+    print(f"données : {args.data.resolve()} ({describe_layout(args.data)})")
+    print(f"checkpoints : {args.out.resolve()}")
+    print(f"entrée : xyz{' + normales' if args.normals else ''}"
+          f"{''.join(' + ' + f for f in features)} = {in_channels} canaux")
     print(f"device : {device} | {count_parameters(model):,} paramètres | "
           f"train {len(loaders['train'].dataset)} / val {len(loaders['val'].dataset)}")
     print(f"poids de classes : {np.round(weights, 2) if args.class_weights else 'aucun'}\n")
